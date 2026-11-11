@@ -9,12 +9,14 @@ are exported as PNGs next to each test's log.
 
 | Test | What it proves | Result | Measured numbers | Artifacts |
 |------|----------------|--------|------------------|-----------|
-| **LB-01 / HA-01** | Load balancing + self-healing on instance kill | ✅ PASS | Terminated 1 instance; **5 failed `/health` requests out of 107** (one ~20 s blip: 2×ELB 502, 3×conn-fail) right after kill; **2 distinct instances** served traffic (X-Instance-Id switched); target went unhealthy (healthy hosts 2→1); ASG launched a replacement; **back to 2 healthy in ~2.5 min** (kill 08:48:31Z → 2 healthy 08:50:56Z) | `LB-01-HA-01-kill-instance.txt`, `HA-01-healthy-host-count.png` |
+| **APP-01** | Live app working end-to-end (upload, validate, reject) | ✅ PASS | alice's submission table shows `validated` (ok), `rejected` (content is not a PDF / missing %PDF header), `pending` rows | `APP-01-upload-validated.png` |
+| **LB-01 / HA-01** | Load balancing + self-healing on instance kill | ✅ PASS | Terminated 1 instance; **5 failed `/health` requests out of 107** (one ~20 s blip: 2×ELB 502, 3×conn-fail) right after kill; **2 distinct instances** served traffic (X-Instance-Id switched); target went unhealthy (healthy hosts 2→1); ASG launched a replacement; **back to 2 healthy in ~2.5 min** (kill 08:48:31Z → 2 healthy 08:50:56Z) | `LB-01-HA-01-kill-instance.txt`, `HA-01-healthy-host-count.png`, `LB-02-target-group-healthy.png` |
 | **AS-01** | Target-tracking CPU policy exists | ✅ PASS | `TargetTrackingScaling` @ `ASGAverageCPUUtilization` **target = 50%**, warmup 60 s, min2/desired2/max4 | `AS-01-scaling-policy.json` |
 | **AS-02** | Scale-out under load, then scale-in | ✅ PASS | bcrypt login spike drove **ASG avg CPU ≈ 99.7%** (> 50%); **scaled out desired 2 → 4** (max instances = **4**) at 09:19:03Z (AlarmHigh); scaled **in 4 → 3 → 2** by 09:46:29Z (AlarmLow). ALB peak **≈ 1,662 req/min** | `AS-01-AS-02-load-test.txt`, `AS-02-scaling-activities.txt`, `AS-02-cpu.png`, `AS-02-ins.png`, `AS-02-req.png` |
+| **AS-03** | ASG activity history (12 events: scale-out + scale-in + self-healing) | ✅ Captured | Console Activity tab shows 12 successful events: 2×launch (self-healing), 4×launch + 2×terminate (scale-out), 2×terminate (scale-in). All Successful | `AS-03-asg-activity.png` |
 | **DR-01** | PITR restore + S3 versioning | ✅ PASS | **RTO = 255 s** (~4 m 15 s) to table `ACTIVE`; **row count verified 3 = 3**; **RPO < 5 min (≈ seconds)** — DynamoDB PITR continuous backup. S3: deleted a submission object (→404), **restored the prior version intact** (same version id, 193 bytes). Restored table deleted afterward | `DR-01-restore-test.txt` |
-| **SEC-01** | Cross-team 403 + auditor AccessDenied | ✅ PASS | alice (team-alpha) → `GET /download/<team-beta id>` → **HTTP 403**; auditor role → `s3:DeleteObject` → **AccessDenied** ("no identity-based policy allows the s3:DeleteObject action") | `SEC-01-deny-test.txt`, `SEC-01-iam-{ec2,lambda,auditor}-role.json` |
-| **MON-01** | CloudWatch dashboard | ✅ Exported | All **6 dashboard widgets** exported for 08:45–09:50Z (ALB req, Target 5XX, HealthyHostCount, ASG In-Service, EC2 CPU, Lambda validator) | `MON-01-*.png`, `MON-01-dashboard-notes.txt` |
+| **SEC-01** | Cross-team 403 + auditor AccessDenied | ✅ PASS | alice (team-alpha) → `GET /download/<team-beta id>` → **HTTP 403**; auditor role → `s3:DeleteObject` → **AccessDenied** ("no identity-based policy allows the s3:DeleteObject action") | `SEC-01-deny-test.txt`, `SEC-01-iam-{ec2,lambda,auditor}-role.json`, `SEC-01-browser-403.png` |
+| **MON-01** | CloudWatch dashboard | ✅ Exported | All **6 dashboard widgets** exported for 08:45–09:50Z (ALB req, Target 5XX, HealthyHostCount, ASG In-Service, EC2 CPU, Lambda validator) | `MON-01-*.png`, `MON-01-dashboard-notes.txt`, `MON-02-dashboard.png` |
 
 ### Headline numbers
 - **Failed requests during instance kill:** 5 / 107 (~4.7%), confined to a ~20 s failover blip.
@@ -55,3 +57,5 @@ are exported as PNGs next to each test's log.
   `terraform apply` = 1 in-place change (`aws_iam_role_policy.lambda_policy`).
   Post-apply smoke test: valid PDF uploaded via pre-signed POST → Lambda set
   `status=validated` within 1 s. CloudWatch logs confirmed functional.
+- **Architecture Blueprint:** Full architecture document added as
+  `InnovationFest-Architecture-Blueprint.pdf`.

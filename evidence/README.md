@@ -13,18 +13,22 @@ produce it. (Filenames are suggestions; keep the rubric prefix.)
 | **HA-1** ASG spans 2 AZs, min 2 | `HA-1-asg-azs.png` | EC2 → Auto Scaling Groups → Instances (2 AZs) |
 | **HA-2** Self-healing on instance kill | `HA-2-kill-instance.txt` | `scripts/kill_instance.sh` output (continuity + replacement) |
 | **LB-1** ALB distributes across instances | `LB-1-xinstanceid.txt` | `curl -s -D - $URL/health` a few times; capture varying `X-Instance-Id` |
-| **LB-2** Healthy host count | `LB-2-healthy-hosts.png` | Target group → Targets (healthy), or dashboard widget |
+| **LB-2** Healthy host count | `LB-2-healthy-hosts.png`, `LB-02-target-group-healthy.png` | Target group → Targets (healthy), or dashboard widget |
 | **AS-1** Target-tracking CPU 50% policy | `AS-1-scaling-policy.png` | ASG → Automatic scaling |
 | **AS-2** Scale-out under load | `AS-2-loadtest.png` | Run `scripts/load_test.js`; capture dashboard CPU + instance count rising |
 | **DR-1** PITR enabled on both tables | `DR-1-pitr.png` | DynamoDB → table → Backups (PITR on) |
 | **DR-2** PITR restore with RTO | `DR-2-restore.txt` | `scripts/restore_test.sh` output (START/END/RTO) |
-| **SEC-1** Cross-team download denied (403) | `SEC-1-403.txt` | `scripts/deny_test.sh` (Test 1) |
+| **SEC-1** Cross-team download denied (403) | `SEC-1-403.txt`, `SEC-01-browser-403.png` | `scripts/deny_test.sh` (Test 1); browser screenshot of 403 page |
 | **SEC-2** Auditor role S3 delete denied | `SEC-2-accessdenied.txt` | `scripts/deny_test.sh` (Test 2) |
 | **SEC-3** Least-privilege IAM, no SSH, IMDSv2, secret in SSM | `SEC-3-iam.png` | IAM roles (ec2/lambda/auditor policies); `terraform/iam.tf`, `ssm.tf` |
 | **SEC-4** S3 block public access + SSE + versioning | `SEC-4-s3.png` | S3 → submissions bucket → Permissions / Properties |
-| **MON-1** CloudWatch dashboard | `MON-1-dashboard.png` | CloudWatch → Dashboards → `innovationfest-dashboard` |
+| **MON-1** CloudWatch dashboard | `MON-1-dashboard.png`, `MON-02-dashboard.png` | CloudWatch → Dashboards → `innovationfest-dashboard` (1-day view) |
 | **MON-2** Lambda validator logs (validated/rejected) | `MON-2-lambda-logs.png` | CloudWatch Logs → `/aws/lambda/innovationfest-validator` |
 | **MON-3** Budget $10 alert | `MON-3-budget.png` | AWS Billing → Budgets |
+
+| **APP-01** Live app — validated/rejected submissions | `APP-01-upload-validated.png` | Browser: alice's submissions table showing `validated`, `rejected`, `pending` rows with reasons |
+| **AS-03** ASG activity history (scale-out/in events) | `AS-03-asg-activity.png` | EC2 → Auto Scaling Groups → innovationfest-asg → Activity tab |
+| **ARCH** Architecture Blueprint | `InnovationFest-Architecture-Blueprint.pdf` | Full architecture document |
 
 ## Suggested capture order for a live demo
 1. `terraform apply` → `seed_users.py` → open ALB URL, log in, upload a PDF.
