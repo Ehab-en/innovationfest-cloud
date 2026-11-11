@@ -42,3 +42,10 @@ are exported as PNGs next to each test's log.
   completed scale-out and scale-in.
 - **No infrastructure was destroyed or recreated.** The only Terraform change
   was the additive `enabled_metrics` attribute.
+- **Pending team-beta submission** (`submission_id=6b8368a6-b62d-4544-8359-02b26b30239e`,
+  owner=carol, status=`pending`, created 2026-11-11T10:38:16Z) is intentionally left in
+  `innovationfest-submissions`. It is part of the SEC-01 evidence trail — it is the
+  cross-team object that alice (team-alpha) attempted to download and received HTTP 403.
+  Do not delete this row.
+- **NET-02 drift check:** `terraform plan` run on 2026-11-11 shows "No changes. Your
+  infrastructure matches the configuration." Full output saved to `NET-02-no-drift.txt`.

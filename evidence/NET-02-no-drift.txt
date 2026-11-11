@@ -1,0 +1,88 @@
+random_id.suffix: Refreshing state... [id=sFgWbQ]
+random_password.session_secret: Refreshing state... [id=none]
+data.archive_file.app: Reading...
+data.archive_file.validator: Reading...
+data.archive_file.validator: Read complete after 0s [id=9bb0e2f005a1528d63c293390a38f762e40886f3]
+data.archive_file.app: Read complete after 0s [id=f888dc9d379f6652e601d58de19aef10e30d8f5d]
+data.aws_caller_identity.current: Reading...
+data.aws_availability_zones.available: Reading...
+data.aws_region.current: Reading...
+data.aws_ssm_parameter.al2023: Reading...
+aws_cloudwatch_log_group.validator: Refreshing state... [id=/aws/lambda/innovationfest-validator]
+aws_eip.nat: Refreshing state... [id=eipalloc-09f29973910e5b926]
+aws_ssm_parameter.session_secret: Refreshing state... [id=/innovationfest/session-secret]
+aws_budgets_budget.monthly: Refreshing state... [id=<ACCOUNT_ID>:innovationfest-monthly]
+data.aws_region.current: Read complete after 0s [id=eu-north-1]
+aws_s3_bucket.artifacts: Refreshing state... [id=innovationfest-artifacts-b058166d]
+aws_dynamodb_table.submissions: Refreshing state... [id=innovationfest-submissions]
+aws_vpc.main: Refreshing state... [id=vpc-0f5c9c77ca7cd6834]
+data.aws_caller_identity.current: Read complete after 1s [id=<ACCOUNT_ID>]
+data.aws_iam_policy_document.ec2_assume: Reading...
+data.aws_iam_policy_document.ec2_assume: Read complete after 0s [id=2851119427]
+data.aws_iam_policy_document.lambda_assume: Reading...
+data.aws_iam_policy_document.lambda_assume: Read complete after 0s [id=2690255455]
+aws_dynamodb_table.users: Refreshing state... [id=innovationfest-users]
+data.aws_ssm_parameter.al2023: Read complete after 1s [id=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64]
+aws_s3_bucket.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+data.aws_availability_zones.available: Read complete after 1s [id=eu-north-1]
+data.aws_iam_policy_document.auditor_assume: Reading...
+data.aws_iam_policy_document.auditor_assume: Read complete after 0s [id=3268037426]
+aws_iam_role.ec2: Refreshing state... [id=innovationfest-ec2-role]
+aws_iam_role.lambda: Refreshing state... [id=innovationfest-lambda-role]
+aws_iam_role.auditor: Refreshing state... [id=innovationfest-auditor]
+aws_route_table.public: Refreshing state... [id=rtb-08cd4312b5f652487]
+aws_security_group.app: Refreshing state... [id=sg-030955a388a37eef3]
+aws_security_group.alb: Refreshing state... [id=sg-088b4b386c2f0bb88]
+aws_lb_target_group.app: Refreshing state... [id=arn:aws:elasticloadbalancing:eu-north-1:<ACCOUNT_ID>:targetgroup/innovationfest-tg/0cac67c4317be6bb]
+aws_internet_gateway.igw: Refreshing state... [id=igw-0a762930fa41694d1]
+aws_route_table.private[1]: Refreshing state... [id=rtb-0f32fa4ab21b49bb7]
+aws_route_table.private[0]: Refreshing state... [id=rtb-07210c1a93f068cb0]
+aws_subnet.private[1]: Refreshing state... [id=subnet-0bf3d53242418abea]
+aws_subnet.private[0]: Refreshing state... [id=subnet-0a2000cf0e70e1a33]
+aws_subnet.public[1]: Refreshing state... [id=subnet-0591f85a2cff6cc8d]
+aws_subnet.public[0]: Refreshing state... [id=subnet-0e5a8c2bf6c33f5b4]
+aws_vpc_security_group_ingress_rule.alb_http: Refreshing state... [id=sgr-067ebeac7d4c2839d]
+aws_vpc_security_group_egress_rule.alb_all: Refreshing state... [id=sgr-02146b05505eb2ed3]
+aws_vpc_security_group_egress_rule.app_all: Refreshing state... [id=sgr-05ec8197fc2ebe709]
+aws_vpc_security_group_ingress_rule.app_from_alb: Refreshing state... [id=sgr-0eb673e559c664200]
+aws_iam_role_policy_attachment.auditor_readonly: Refreshing state... [id=innovationfest-auditor-20261111082900981300000002]
+aws_iam_role_policy_attachment.ec2_ssm_core: Refreshing state... [id=innovationfest-ec2-role-20261111082900465600000001]
+aws_iam_instance_profile.ec2: Refreshing state... [id=innovationfest-ec2-profile]
+aws_route.public_internet: Refreshing state... [id=r-rtb-08cd4312b5f6524871080289494]
+aws_lambda_function.validator: Refreshing state... [id=innovationfest-validator]
+aws_vpc_endpoint.dynamodb: Refreshing state... [id=vpce-09b8d7ad73b5f93ab]
+aws_vpc_endpoint.s3: Refreshing state... [id=vpce-01266af1bae91d968]
+aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-0d5fb08f32e77087c]
+aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-06352c29a9c756df3]
+aws_nat_gateway.nat: Refreshing state... [id=nat-036ae6c2a2a048362]
+aws_lb.app: Refreshing state... [id=arn:aws:elasticloadbalancing:eu-north-1:<ACCOUNT_ID>:loadbalancer/app/innovationfest-alb/de3e58c2ba4fbe64]
+aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-0c9a3c3f719f3c37a]
+aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0f70b37f1fff94a9a]
+aws_s3_bucket_versioning.artifacts: Refreshing state... [id=innovationfest-artifacts-b058166d]
+aws_s3_bucket_public_access_block.artifacts: Refreshing state... [id=innovationfest-artifacts-b058166d]
+aws_s3_object.app: Refreshing state... [id=app/app-55af9efe25aa579e85081a0127e810c0.zip]
+aws_s3_bucket_server_side_encryption_configuration.artifacts: Refreshing state... [id=innovationfest-artifacts-b058166d]
+aws_route.private_nat[1]: Refreshing state... [id=r-rtb-0f32fa4ab21b49bb71080289494]
+aws_route.private_nat[0]: Refreshing state... [id=r-rtb-07210c1a93f068cb01080289494]
+aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:eu-north-1:<ACCOUNT_ID>:listener/app/innovationfest-alb/de3e58c2ba4fbe64/25687615a62c34bb]
+aws_s3_bucket_versioning.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+data.aws_iam_policy_document.lambda_policy: Reading...
+aws_s3_bucket_cors_configuration.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+data.aws_iam_policy_document.ec2_app: Reading...
+data.aws_iam_policy_document.lambda_policy: Read complete after 0s [id=841824205]
+aws_s3_bucket_server_side_encryption_configuration.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+aws_s3_bucket_public_access_block.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+data.aws_iam_policy_document.ec2_app: Read complete after 0s [id=990621623]
+aws_iam_role_policy.lambda_policy: Refreshing state... [id=innovationfest-lambda-role:innovationfest-lambda-policy]
+aws_iam_role_policy.ec2_app: Refreshing state... [id=innovationfest-ec2-role:innovationfest-ec2-app]
+aws_lambda_permission.allow_s3: Refreshing state... [id=AllowS3Invoke]
+aws_launch_template.app: Refreshing state... [id=lt-023a620b2e29807cc]
+aws_s3_bucket_notification.submissions: Refreshing state... [id=innovationfest-submissions-b058166d]
+aws_autoscaling_group.app: Refreshing state... [id=innovationfest-asg]
+aws_cloudwatch_dashboard.main: Refreshing state... [id=innovationfest-dashboard]
+aws_autoscaling_policy.cpu: Refreshing state... [id=innovationfest-cpu-target]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
