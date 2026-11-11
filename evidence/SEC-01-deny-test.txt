@@ -1,0 +1,29 @@
+2026-11-11T10:38:15Z ===================================================================
+2026-11-11T10:38:15Z SEC-01  —  Cross-team download 403 + auditor-role AccessDenied
+2026-11-11T10:38:15Z ===================================================================
+2026-11-11T10:38:15Z 
+2026-11-11T10:38:15Z ----- Setup: create a team-beta submission as carol (via the app) -----
+2026-11-11T10:38:15Z Logging in as carol (team-beta) ...
+2026-11-11T10:38:16Z login HTTP 302
+2026-11-11T10:38:16Z GET /submit as carol (server creates a pending team-beta submission row) ...
+2026-11-11T10:38:16Z submit HTTP 200
+2026-11-11T10:38:17Z team-beta submission id for the 403 test: 6b8368a6-b62d-4544-8359-02b26b30239e
+2026-11-11T10:38:17Z 
+2026-11-11T10:38:17Z ----- scripts/deny_test.sh (alice=team-alpha tries the team-beta file) -----
+2026-11-11T10:38:18Z ===================================================================
+2026-11-11T10:38:18Z TEST 1: cross-team download must return HTTP 403
+2026-11-11T10:38:18Z ===================================================================
+2026-11-11T10:38:19Z   GET /download/6b8368a6-b62d-4544-8359-02b26b30239e -> HTTP 403
+2026-11-11T10:38:19Z   PASS: access correctly denied (403)
+2026-11-11T10:38:19Z 
+2026-11-11T10:38:19Z ===================================================================
+2026-11-11T10:38:19Z TEST 2: auditor role (read-only) S3 delete must be AccessDenied
+2026-11-11T10:38:19Z ===================================================================
+2026-11-11T10:38:19Z   Assuming arn:aws:iam::<ACCOUNT_ID>:role/innovationfest-auditor ...
+2026-11-11T10:38:23Z   delete-object result:
+2026-11-11T10:38:23Z       
+2026-11-11T10:38:23Z     aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:sts::<ACCOUNT_ID>:assumed-role/innovationfest-auditor/deny-test is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::innovationfest-submissions-b058166d/submissions/anything.pdf" because no identity-based policy allows the s3:DeleteObject action
+2026-11-11T10:38:23Z   PASS: auditor cannot delete (AccessDenied)
+2026-11-11T10:38:23Z 
+2026-11-11T10:38:23Z IAM policy JSON for ec2/lambda/auditor roles: evidence/SEC-01-iam-{ec2,lambda,auditor}-role.json
+2026-11-11T10:38:23Z SEC-01 DONE.

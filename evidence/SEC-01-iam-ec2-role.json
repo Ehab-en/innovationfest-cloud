@@ -1,0 +1,82 @@
+{
+  "role": "innovationfest-ec2-role",
+  "captured_utc": "2026-11-11T08:49:14Z",
+  "trust_policy":
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Effect": "Allow",
+              "Principal": {
+                  "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+          }
+      ]
+  }
+  ,
+  "attached_managed_policies":
+  [
+      {
+          "PolicyName": "AmazonSSMManagedInstanceCore",
+          "PolicyArn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      }
+  ]
+  ,
+  "inline_policies": {
+    "innovationfest-ec2-app":
+    {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Action": [
+                    "s3:PutObject",
+                    "s3:GetObject"
+                ],
+                "Effect": "Allow",
+                "Resource": "arn:aws:s3:::innovationfest-submissions-b058166d/submissions/*",
+                "Sid": "SubmissionsObjects"
+            },
+            {
+                "Action": "s3:ListBucket",
+                "Condition": {
+                    "StringLike": {
+                        "s3:prefix": "submissions/*"
+                    }
+                },
+                "Effect": "Allow",
+                "Resource": "arn:aws:s3:::innovationfest-submissions-b058166d",
+                "Sid": "SubmissionsList"
+            },
+            {
+                "Action": "s3:GetObject",
+                "Effect": "Allow",
+                "Resource": "arn:aws:s3:::innovationfest-artifacts-b058166d/*",
+                "Sid": "ArtifactRead"
+            },
+            {
+                "Action": [
+                    "dynamodb:UpdateItem",
+                    "dynamodb:Scan",
+                    "dynamodb:Query",
+                    "dynamodb:PutItem",
+                    "dynamodb:GetItem"
+                ],
+                "Effect": "Allow",
+                "Resource": [
+                    "arn:aws:dynamodb:eu-north-1:<ACCOUNT_ID>:table/innovationfest-users",
+                    "arn:aws:dynamodb:eu-north-1:<ACCOUNT_ID>:table/innovationfest-submissions/index/*",
+                    "arn:aws:dynamodb:eu-north-1:<ACCOUNT_ID>:table/innovationfest-submissions"
+                ],
+                "Sid": "SubmissionsAndUsersTables"
+            },
+            {
+                "Action": "ssm:GetParameter",
+                "Effect": "Allow",
+                "Resource": "arn:aws:ssm:eu-north-1:<ACCOUNT_ID>:parameter/innovationfest/session-secret",
+                "Sid": "ReadSessionSecret"
+            }
+        ]
+    }
+  }
+}

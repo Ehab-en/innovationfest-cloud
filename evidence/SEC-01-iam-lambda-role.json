@@ -1,0 +1,51 @@
+{
+  "role": "innovationfest-lambda-role",
+  "captured_utc": "2026-11-11T08:49:23Z",
+  "trust_policy":
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Effect": "Allow",
+              "Principal": {
+                  "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+          }
+      ]
+  }
+  ,
+  "attached_managed_policies":
+  []
+  ,
+  "inline_policies": {
+    "innovationfest-lambda-policy":
+    {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Action": [
+                    "logs:PutLogEvents",
+                    "logs:CreateLogStream",
+                    "logs:CreateLogGroup"
+                ],
+                "Effect": "Allow",
+                "Resource": "arn:aws:logs:eu-north-1:<ACCOUNT_ID>:*",
+                "Sid": "Logs"
+            },
+            {
+                "Action": "s3:GetObject",
+                "Effect": "Allow",
+                "Resource": "arn:aws:s3:::innovationfest-submissions-b058166d/submissions/*",
+                "Sid": "ReadSubmissionObjects"
+            },
+            {
+                "Action": "dynamodb:UpdateItem",
+                "Effect": "Allow",
+                "Resource": "arn:aws:dynamodb:eu-north-1:<ACCOUNT_ID>:table/innovationfest-submissions",
+                "Sid": "UpdateSubmissionStatus"
+            }
+        ]
+    }
+  }
+}

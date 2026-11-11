@@ -1,0 +1,28 @@
+{
+  "role": "innovationfest-auditor",
+  "captured_utc": "2026-11-11T08:49:29Z",
+  "trust_policy":
+  {
+      "Version": "2012-10-17",
+      "Statement": [
+          {
+              "Effect": "Allow",
+              "Principal": {
+                  "AWS": "arn:aws:iam::<ACCOUNT_ID>:root"
+              },
+              "Action": "sts:AssumeRole"
+          }
+      ]
+  }
+  ,
+  "attached_managed_policies":
+  [
+      {
+          "PolicyName": "ReadOnlyAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      }
+  ]
+  ,
+  "inline_policies": {
+  }
+}
