@@ -1,5 +1,25 @@
 # Innovationfest — Student Submission Platform (infrastructure as the deliverable)
 
+---
+
+## For judges
+
+**Live app:** http://innovationfest-alb-1220649402.eu-north-1.elb.amazonaws.com
+
+**Test logins:**
+
+| Username | Password | Role |
+|----------|----------|------|
+| `alice` | `<DEMO_PASSWORD>` | Student (team-alpha) |
+| `judge1` | `<DEMO_PASSWORD>` | Judge |
+| `organizer` | `<DEMO_PASSWORD>` | Organizer |
+
+**Evidence:** [`evidence/SUMMARY.md`](evidence/SUMMARY.md) — all rubric items (NET/HA/LB/AS/DR/SEC/MON) with measured numbers, pass/fail results, and artifact file references.
+
+**Cloud credentials are NOT shared in this repo.** The live environment is demonstrated during the demo session. All secrets (session key, IAM roles) are managed via AWS SSM and IAM — nothing is committed to source control.
+
+---
+
 A minimal, stateless student-submission web app on AWS where the **infrastructure
 is the point**. Everything is Terraform. The Flask app is deliberately small; the
 value is in the network design, high availability, autoscaling, least-privilege
