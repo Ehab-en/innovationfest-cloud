@@ -1,0 +1,156 @@
+===================================================================
+LB-01 / HA-01  —  Load balancing + self-healing on instance kill
+Generated: 2026-11-11T08:51:33Z
+ASG: innovationfest-asg   URL: http://innovationfest-alb-1220649402.eu-north-1.elb.amazonaws.com
+Terminated victim: i-023248cdeae64d2e3
+-------------------------------------------------------------------
+Continuity: total /health requests=107  failed(non-200)=5
+Distinct instances observed serving /health during test: 2
+===================================================================
+
+2026-11-11T08:48:30Z CURL #1    health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:31Z ACTION baseline victim selected: i-023248cdeae64d2e3
+2026-11-11T08:48:31Z ACTION terminating i-023248cdeae64d2e3 ...
+2026-11-11T08:48:32Z CURL #2    health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:33Z ACTION terminate-instances call returned
+2026-11-11T08:48:33Z CURL #3    health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:33Z STATE asg_healthy_inservice=2 tg_healthy=2 | asg[ i-023248cdeae64d2e3:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-023248cdeae64d2e3:healthy ]
+2026-11-11T08:48:35Z CURL #4    health=502 served-by=NONE
+2026-11-11T08:48:37Z CURL #5    health=502 served-by=NONE
+2026-11-11T08:48:38Z CURL #6    health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:40Z CURL #7    health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:41Z CURL #8    health=000 served-by=NONE
+2026-11-11T08:48:47Z CURL #9    health=000 served-by=NONE
+2026-11-11T08:48:48Z STATE asg_healthy_inservice=2 tg_healthy=2 | asg[ i-023248cdeae64d2e3:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-023248cdeae64d2e3:healthy ]
+2026-11-11T08:48:52Z CURL #10   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:48:53Z CURL #11   health=000 served-by=NONE
+2026-11-11T08:48:58Z CURL #12   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:00Z CURL #13   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:02Z CURL #14   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:02Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-023248cdeae64d2e3:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy ]
+2026-11-11T08:49:03Z CURL #15   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:04Z CURL #16   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:06Z CURL #17   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:07Z CURL #18   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:09Z CURL #19   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:10Z CURL #20   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:12Z CURL #21   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:13Z CURL #22   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:15Z CURL #23   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:16Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-023248cdeae64d2e3:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy ]
+2026-11-11T08:49:17Z CURL #24   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:18Z CURL #25   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:19Z CURL #26   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:21Z CURL #27   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:22Z CURL #28   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:24Z CURL #29   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:25Z CURL #30   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:27Z CURL #31   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:29Z CURL #32   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:30Z CURL #33   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:30Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-023248cdeae64d2e3:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy ]
+2026-11-11T08:49:31Z CURL #34   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:33Z CURL #35   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:34Z CURL #36   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:36Z CURL #37   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:37Z CURL #38   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:39Z CURL #39   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:40Z CURL #40   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:42Z CURL #41   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:44Z CURL #42   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:44Z STATE asg_healthy_inservice=1 tg_healthy=1 | asg[ i-023248cdeae64d2e3:InService/Unhealthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy ]
+2026-11-11T08:49:45Z CURL #43   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:47Z CURL #44   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:48Z CURL #45   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:49Z CURL #46   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:51Z CURL #47   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:53Z CURL #48   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:54Z CURL #49   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:56Z CURL #50   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:57Z CURL #51   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:49:58Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-023248cdeae64d2e3:Terminating/Unhealthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:initial ]
+2026-11-11T08:49:59Z CURL #52   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:01Z CURL #53   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:02Z CURL #54   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:04Z CURL #55   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:06Z CURL #56   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:08Z CURL #57   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:09Z CURL #58   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:11Z CURL #59   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:11Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:unhealthy ]
+2026-11-11T08:50:13Z CURL #60   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:14Z CURL #61   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:16Z CURL #62   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:17Z CURL #63   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:19Z CURL #64   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:20Z CURL #65   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:22Z CURL #66   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:23Z CURL #67   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:25Z CURL #68   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:27Z CURL #69   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:28Z CURL #70   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:28Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:unhealthy ]
+2026-11-11T08:50:30Z CURL #71   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:31Z CURL #72   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:33Z CURL #73   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:35Z CURL #74   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:36Z CURL #75   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:38Z CURL #76   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:39Z CURL #77   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:41Z CURL #78   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:42Z CURL #79   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:42Z STATE asg_healthy_inservice=2 tg_healthy=1 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:unhealthy ]
+2026-11-11T08:50:44Z CURL #80   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:45Z CURL #81   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:47Z CURL #82   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:48Z CURL #83   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:50Z CURL #84   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:52Z CURL #85   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:54Z CURL #86   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:56Z CURL #87   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:56Z STATE asg_healthy_inservice=2 tg_healthy=2 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:healthy ]
+2026-11-11T08:50:57Z CURL #88   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:50:59Z CURL #89   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:00Z CURL #90   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:02Z CURL #91   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:04Z CURL #92   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:05Z CURL #93   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:07Z CURL #94   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:09Z CURL #95   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:10Z CURL #96   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:10Z STATE asg_healthy_inservice=2 tg_healthy=2 | asg[ i-01a54f880f8d7b50b:InService/Healthy i-05fd130846e699bc1:InService/Healthy ] tg[ i-05fd130846e699bc1:healthy i-01a54f880f8d7b50b:healthy ]
+2026-11-11T08:51:12Z CURL #97   health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:13Z CURL #98   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:15Z CURL #99   health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:15Z STATE recovered: 2 healthy in-service instances + 2 healthy targets
+2026-11-11T08:51:17Z CURL #100  health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:19Z CURL #101  health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:20Z CURL #102  health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:22Z CURL #103  health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:24Z CURL #104  health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:26Z CURL #105  health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:28Z CURL #106  health=200 served-by=i-05fd130846e699bc1
+2026-11-11T08:51:30Z CURL #107  health=200 served-by=i-01a54f880f8d7b50b
+2026-11-11T08:51:32Z === describe-scaling-activities (most recent first) ===
+ACTIVITY 2026-11-11T08:32:37.163000+00:00	Successful	Launching a new EC2 instance: i-02a79b74829488ccd	At 2026-11-11T08:29:38Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-11T08:32:35Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+ACTIVITY 2026-11-11T08:32:37.313000+00:00	Successful	Launching a new EC2 instance: i-08d0a3766945494fb	At 2026-11-11T08:29:38Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2026-11-11T08:32:35Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.
+ACTIVITY 2026-11-11T08:37:36.853000+00:00	Successful	Terminating EC2 instance: i-02a79b74829488ccd	At 2026-11-11T08:37:36Z an instance was taken out of service in response to an instance refresh.
+ACTIVITY 2026-11-11T08:37:38.537000+00:00	Successful	Launching a new EC2 instance: i-023248cdeae64d2e3	At 2026-11-11T08:37:36Z an instance was launched in response to an instance refresh.
+ACTIVITY 2026-11-11T08:39:45.965000+00:00	Successful	Terminating EC2 instance: i-08d0a3766945494fb	At 2026-11-11T08:39:45Z an instance was taken out of service in response to an instance refresh.
+ACTIVITY 2026-11-11T08:39:47.534000+00:00	Successful	Launching a new EC2 instance: i-05fd130846e699bc1	At 2026-11-11T08:39:46Z an instance was launched in response to an instance refresh.
+ACTIVITY 2026-11-11T08:49:49.095000+00:00	Successful	Terminating EC2 instance: i-023248cdeae64d2e3	At 2026-11-11T08:49:49Z an instance was taken out of service in response to an EC2 health check indicating it has been terminated or stopped.
+ACTIVITY 2026-11-11T08:49:51.021000+00:00	Successful	Launching a new EC2 instance: i-01a54f880f8d7b50b	At 2026-11-11T08:49:49Z an instance was launched in response to an unhealthy instance needing to be replaced.
+
+===================================================================
+NOTE on the ASG "In-Service Instances" graph
+===================================================================
+ASG group-metrics collection (AWS/AutoScaling GroupInServiceInstances)
+was DISABLED during this kill test, so that native metric has no data
+for the 08:48-08:51Z window and no graph can be produced retroactively.
+Evidence of the in-service count during this test is therefore provided by:
+  - evidence/HA-01-healthy-host-count.png  (ALB HealthyHostCount 2 -> 1 -> 2)
+  - the per-minute "STATE asg_healthy_inservice=.." lines above, captured
+    directly from describe-auto-scaling-groups with UTC timestamps.
+Group metrics were subsequently enabled in Terraform (commit adding
+enabled_metrics to aws_autoscaling_group.app) at ~2026-11-11T08:54:57Z,
+so the native ASG In-Service graph IS captured for the load test (AS-02).

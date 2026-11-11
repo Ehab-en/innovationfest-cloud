@@ -51,6 +51,18 @@ resource "aws_autoscaling_group" "app" {
   health_check_grace_period = 90
   default_cooldown          = 30
 
+  # Publish ASG group metrics to CloudWatch (needed for the dashboard's
+  # "ASG In-Service Instances" widget and scaling evidence graphs).
+  metrics_granularity = "1Minute"
+  enabled_metrics = [
+    "GroupInServiceInstances",
+    "GroupDesiredCapacity",
+    "GroupMinSize",
+    "GroupMaxSize",
+    "GroupPendingInstances",
+    "GroupTerminatingInstances",
+  ]
+
   launch_template {
     id      = aws_launch_template.app.id
     version = "$Latest"
