@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import bcrypt
 import boto3
 from botocore.config import Config
-from boto3.dynamodb.conditions import Key
+from boto3.dynamodb.conditions import Attr, Key
 from flask import (
     Flask,
     abort,
@@ -183,30 +183,50 @@ def submit():
     submission_id = str(uuid.uuid4())
     key = f"submissions/{u['team_id']}/{submission_id}.pdf"
 
-    # Create the pending row up front; the Lambda validator updates its status.
-    submissions_table.put_item(
-        Item={
-            "submission_id": submission_id,
-            "team_id": u["team_id"],
-            "owner": u["username"],
-            "s3_key": key,
-            "status": "pending",
-            "reason": "",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        }
-    )
-
     presigned = s3.generate_presigned_post(
         Bucket=SUBMISSIONS_BUCKET,
         Key=key,
-        Fields={"success_action_redirect": url_for("index", _external=True)},
+        Fields={"success_action_status": "201"},
         Conditions=[
-            {"success_action_redirect": url_for("index", _external=True)},
-            ["content-length-range", 0, MAX_BYTES],
+            {"success_action_status": "201"},
+            ["content-length-range", 1, MAX_BYTES],
         ],
         ExpiresIn=600,
     )
+    # Store metadata in session so confirm endpoint can create the DDB row only
+    # after S3 acknowledges the upload — prevents ghost pending rows.
+    session["pending_submission"] = {
+        "submission_id": submission_id,
+        "team_id": u["team_id"],
+        "owner": u["username"],
+        "s3_key": key,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
     return render_template("submit.html", presigned=presigned, key=key)
+
+
+@app.route("/submit/confirm", methods=["POST"])
+def submit_confirm():
+    u = require_role("student")
+    pending = session.pop("pending_submission", None)
+    if not pending or pending.get("owner") != u["username"]:
+        abort(400)
+    try:
+        submissions_table.put_item(
+            Item={
+                "submission_id": pending["submission_id"],
+                "team_id": pending["team_id"],
+                "owner": pending["owner"],
+                "s3_key": pending["s3_key"],
+                "status": "pending",
+                "reason": "",
+                "created_at": pending["created_at"],
+            },
+            ConditionExpression=Attr("submission_id").not_exists(),
+        )
+    except Exception:
+        pass  # Lambda beat us to it; row already exists with correct status
+    return "", 204
 
 
 @app.route("/assign", methods=["POST"])

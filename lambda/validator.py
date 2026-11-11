@@ -29,13 +29,20 @@ def _submission_id_from_key(key: str) -> str:
 
 
 def _set_status(submission_id: str, status: str, reason: str) -> None:
-    ddb.update_item(
-        TableName=TABLE,
-        Key={"submission_id": {"S": submission_id}},
-        UpdateExpression="SET #s = :s, #r = :r",
-        ExpressionAttributeNames={"#s": "status", "#r": "reason"},
-        ExpressionAttributeValues={":s": {"S": status}, ":r": {"S": reason}},
-    )
+    # Guard with attribute_exists so a stale/missing row never gets silently
+    # created with only status+reason fields (which would be invisible to the
+    # team_id GSI query the student view uses).
+    try:
+        ddb.update_item(
+            TableName=TABLE,
+            Key={"submission_id": {"S": submission_id}},
+            UpdateExpression="SET #s = :s, #r = :r",
+            ExpressionAttributeNames={"#s": "status", "#r": "reason"},
+            ExpressionAttributeValues={":s": {"S": status}, ":r": {"S": reason}},
+            ConditionExpression="attribute_exists(submission_id)",
+        )
+    except ddb.exceptions.ConditionalCheckFailedException:
+        print(f"WARNING: submission {submission_id} not found in DynamoDB; status={status} not recorded")
 
 
 def handler(event, context):

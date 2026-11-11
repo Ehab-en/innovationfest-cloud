@@ -59,3 +59,11 @@ are exported as PNGs next to each test's log.
   `status=validated` within 1 s. CloudWatch logs confirmed functional.
 - **Architecture Blueprint:** Full architecture document added as
   `InnovationFest-Architecture-Blueprint.pdf`.
+- **APP-02 Upload fix (2026-11-11):** Replaced `success_action_redirect` (S3 HTTPS→HTTP redirect
+  caused browser stalls) with `success_action_status=201` handled by JS fetch; DynamoDB row is
+  now created only after S3 confirms upload (via POST `/submit/confirm`), eliminating ghost
+  "pending" rows. Lambda's `update_item` guarded with `attribute_exists` to prevent partial row
+  creation on race. Ghost rows `a2c6abf5` and `a30ce160` (no S3 objects) deleted. Test: 3
+  uploads (real PDF → `validated`, fake PDF → `rejected`, real PDF → `validated`) all completed
+  without hanging and appear in alice's submission list. `terraform apply` = 3 in-place + 1
+  replacement (Lambda + app.zip + launch template + ASG tag).

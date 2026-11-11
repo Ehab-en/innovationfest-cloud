@@ -3,12 +3,42 @@
 <div class="card">
   <h2>Upload submission (PDF, max 10&nbsp;MB)</h2>
   <p>The file is uploaded directly to S3 via a pre-signed POST. Key: <code>{{ key }}</code></p>
-  <form action="{{ presigned.url }}" method="post" enctype="multipart/form-data">
+  <form id="upload-form" action="{{ presigned.url }}" method="post" enctype="multipart/form-data">
     {% for name, value in presigned.fields.items() %}
       <input type="hidden" name="{{ name }}" value="{{ value }}">
     {% endfor %}
-    <p><input type="file" name="file" accept="application/pdf" required></p>
-    <p><input type="submit" value="Upload to S3"></p>
+    <p><input type="file" name="file" id="file-input" accept="application/pdf" required></p>
+    <p><button type="submit" id="upload-btn">Upload to S3</button></p>
+    <p id="upload-status"></p>
   </form>
 </div>
+<script>
+document.getElementById('upload-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var btn = document.getElementById('upload-btn');
+  var statusEl = document.getElementById('upload-status');
+  btn.disabled = true;
+  statusEl.textContent = 'Uploading…';
+
+  try {
+    var r = await fetch(e.target.action, { method: 'POST', body: new FormData(e.target) });
+    if (r.status === 201) {
+      statusEl.textContent = 'Upload complete, confirming…';
+      var c = await fetch('/submit/confirm', { method: 'POST', credentials: 'same-origin' });
+      if (c.ok) {
+        window.location.href = '/';
+      } else {
+        statusEl.textContent = 'Confirmation failed (' + c.status + '). Your file uploaded — please refresh the page.';
+        btn.disabled = false;
+      }
+    } else {
+      statusEl.textContent = 'Upload failed (HTTP ' + r.status + '). Please try again.';
+      btn.disabled = false;
+    }
+  } catch (err) {
+    statusEl.textContent = 'Upload error: ' + err.message + '. Please try again.';
+    btn.disabled = false;
+  }
+});
+</script>
 {% endblock %}
