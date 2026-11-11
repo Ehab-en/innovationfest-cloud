@@ -36,13 +36,13 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "submissions" {
 }
 
 # Browser uploads the PDF directly to S3 via a form POST (pre-signed POST).
-# CORS lets the browser read the redirect/response. Origins are '*' because the
-# ALB DNS name is only known at apply time; tighten to the ALB URL post-deploy.
+# CORS is scoped to the ALB origin only (wired to the ALB resource so it stays
+# correct across re-creates).
 resource "aws_s3_bucket_cors_configuration" "submissions" {
   bucket = aws_s3_bucket.submissions.id
   cors_rule {
     allowed_methods = ["POST", "GET"]
-    allowed_origins = ["*"]
+    allowed_origins = ["http://${aws_lb.app.dns_name}"]
     allowed_headers = ["*"]
     expose_headers  = ["ETag"]
     max_age_seconds = 3000

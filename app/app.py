@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 import bcrypt
 import boto3
+from botocore.config import Config
 from boto3.dynamodb.conditions import Key
 from flask import (
     Flask,
@@ -36,7 +37,16 @@ SESSION_SECRET_SSM_PARAM = os.environ["SESSION_SECRET_SSM_PARAM"]
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 
 ssm = boto3.client("ssm", region_name=REGION)
-s3 = boto3.client("s3", region_name=REGION)
+# Pin S3 to the regional endpoint + virtual addressing + SigV4 so pre-signed
+# POST/GET target s3.<region>.amazonaws.com (otherwise boto3 resolves the legacy
+# global endpoint and S3 answers 307 TemporaryRedirect, which a browser form
+# POST cannot follow).
+s3 = boto3.client(
+    "s3",
+    region_name=REGION,
+    endpoint_url=f"https://s3.{REGION}.amazonaws.com",
+    config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+)
 ddb = boto3.resource("dynamodb", region_name=REGION)
 users_table = ddb.Table(USERS_TABLE)
 submissions_table = ddb.Table(SUBMISSIONS_TABLE)
