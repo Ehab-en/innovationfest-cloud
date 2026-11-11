@@ -1,0 +1,66 @@
+2026-11-11T09:22:08Z ===================================================================
+2026-11-11T09:22:08Z DR-01  —  DynamoDB PITR restore (RTO/RPO) + S3 versioning
+2026-11-11T09:22:08Z Source table: innovationfest-submissions   Bucket: innovationfest-submissions-b058166d
+2026-11-11T09:22:08Z ===================================================================
+2026-11-11T09:22:08Z 
+2026-11-11T09:22:08Z ----- RPO (Recovery Point Objective) context -----
+2026-11-11T09:22:09Z ENABLED	2026-11-11T12:29:25+04:00	2026-11-11T13:17:09.178000+04:00
+2026-11-11T09:22:09Z Current time (UTC): 2026-11-11T09:22:09Z
+2026-11-11T09:22:09Z RPO: DynamoDB PITR continuously backs up; LatestRestorableTime trails 'now'
+2026-11-11T09:22:09Z      by only seconds-to-5-minutes, so effective RPO is < 5 minutes (≈ seconds).
+2026-11-11T09:22:09Z Source table live item count (scan): 3
+2026-11-11T09:22:09Z 
+2026-11-11T09:22:09Z ----- A) PITR restore via scripts/restore_test.sh (measuring RTO) -----
+2026-11-11T09:22:10Z RTO START: 2026-11-11T09:22:10Z
+2026-11-11T09:22:10Z Restoring innovationfest-submissions -> innovationfest-submissions-restore-20261111132210 (latest restorable time)
+2026-11-11T09:22:11Z Waiting for innovationfest-submissions-restore-20261111132210 to become ACTIVE...
+2026-11-11T09:26:25Z .......................
+2026-11-11T09:26:25Z RTO END:   2026-11-11T09:26:25Z
+2026-11-11T09:26:25Z RTO (restore wall-clock): 255 seconds
+2026-11-11T09:26:26Z Restored table item count (approx): 0
+2026-11-11T09:26:26Z 
+2026-11-11T09:26:26Z Clean up when done:  aws dynamodb delete-table --table-name innovationfest-submissions-restore-20261111132210 --region eu-north-1
+2026-11-11T09:26:27Z Restored target table: innovationfest-submissions-restore-20261111132210
+2026-11-11T09:26:28Z Restored table verified item count (scan): 3  (source was 3)
+2026-11-11T09:26:28Z RTO RESULT: restore ACTIVE and row count verified (3 rows match source).
+2026-11-11T09:26:28Z 
+2026-11-11T09:26:28Z ----- B) S3 versioning demo (delete submission object, restore prior version) -----
+2026-11-11T09:26:28Z Target object: s3://innovationfest-submissions-b058166d/submissions/team-alpha/6e1a1248-edd3-487d-8b0c-623e04907d1e.pdf
+2026-11-11T09:26:30Z Current (prior) version id: jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL
+2026-11-11T09:26:30Z HEAD before delete:
+2026-11-11T09:26:31Z 193	2026-11-11T08:42:29+00:00	jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL
+2026-11-11T09:26:31Z Deleting object (creates a delete marker)...
+2026-11-11T09:26:33Z Delete marker version id: zX0UFuptN11PQowJGr4ZB.WqPThZxg_H
+2026-11-11T09:26:33Z HEAD after delete (expect 404 Not Found -> object appears deleted):
+2026-11-11T09:26:33Z 
+2026-11-11T09:26:33Z aws: [ERROR]: An error occurred (404) when calling the HeadObject operation: Not Found
+2026-11-11T09:26:33Z list-object-versions now (shows prior version retained + delete marker):
+2026-11-11T09:26:35Z {
+2026-11-11T09:26:35Z     "versions": [
+2026-11-11T09:26:35Z         {
+2026-11-11T09:26:35Z             "v": "jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL",
+2026-11-11T09:26:35Z             "latest": false,
+2026-11-11T09:26:35Z             "size": 193
+2026-11-11T09:26:35Z         }
+2026-11-11T09:26:35Z     ],
+2026-11-11T09:26:35Z     "deleteMarkers": [
+2026-11-11T09:26:35Z         {
+2026-11-11T09:26:35Z             "v": "zX0UFuptN11PQowJGr4ZB.WqPThZxg_H",
+2026-11-11T09:26:35Z             "latest": true
+2026-11-11T09:26:35Z         }
+2026-11-11T09:26:35Z     ]
+2026-11-11T09:26:35Z }
+2026-11-11T09:26:35Z Restoring prior version by removing the delete marker (version zX0UFuptN11PQowJGr4ZB.WqPThZxg_H)...
+2026-11-11T09:26:36Z {
+2026-11-11T09:26:36Z     "DeleteMarker": true,
+2026-11-11T09:26:36Z     "VersionId": "zX0UFuptN11PQowJGr4ZB.WqPThZxg_H"
+2026-11-11T09:26:36Z }
+2026-11-11T09:26:36Z HEAD after restore (expect 200 -> prior version jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL back):
+2026-11-11T09:26:37Z 193	2026-11-11T08:42:29+00:00	jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL
+2026-11-11T09:26:38Z S3 VERSIONING RESULT: prior version restored intact (latest is again jPkIuAspUlGKGmcyPByIYDrsFNAaH7jL).
+2026-11-11T09:26:38Z 
+2026-11-11T09:26:38Z ----- C) Cleanup: delete restored DynamoDB table (outside Terraform state) -----
+2026-11-11T09:26:39Z innovationfest-submissions-restore-20261111132210	DELETING
+2026-11-11T09:26:39Z Delete requested for innovationfest-submissions-restore-20261111132210.
+2026-11-11T09:26:39Z 
+2026-11-11T09:26:39Z DR-01 DONE.
