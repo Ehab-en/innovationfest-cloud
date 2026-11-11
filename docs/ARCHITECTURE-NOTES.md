@@ -190,7 +190,7 @@ No port 22 anywhere — access is via SSM Session Manager only.
 | Trigger | S3 ObjectCreated on `innovationfest-submissions-b058166d`, prefix `submissions/` |
 | Log group | `/aws/lambda/innovationfest-validator`, retention 14 days |
 
-The validator reads the first bytes of the uploaded object, checks the `%PDF` magic, verifies file size ≤ 10 MB, then calls `dynamodb:UpdateItem` to set `status=accepted` or `status=rejected` with a reason.
+The validator reads the first bytes of the uploaded object, checks the `%PDF` magic, verifies file size ≤ 10 MB, then calls `dynamodb:UpdateItem` to set `status=validated` or `status=rejected` with a reason.
 
 ---
 
@@ -211,7 +211,7 @@ The validator reads the first bytes of the uploaded object, checks the `%PDF` ma
 
 | Statement sid | Actions | Resource scope |
 |---------------|---------|---------------|
-| `Logs` | `logs:CreateLogGroup`, `CreateLogStream`, `PutLogEvents` | account log groups (`arn:aws:logs:eu-north-1:<ACCOUNT_ID>:*`) |
+| `Logs` | `logs:CreateLogGroup`, `CreateLogStream`, `PutLogEvents` | `/aws/lambda/innovationfest-validator` log group and its streams only |
 | `ReadSubmissionObjects` | `s3:GetObject` | `submissions-bucket/submissions/*` |
 | `UpdateSubmissionStatus` | `dynamodb:UpdateItem` | `submissions` table only |
 

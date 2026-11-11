@@ -49,3 +49,9 @@ are exported as PNGs next to each test's log.
   Do not delete this row.
 - **NET-02 drift check:** `terraform plan` run on 2026-11-11 shows "No changes. Your
   infrastructure matches the configuration." Full output saved to `NET-02-no-drift.txt`.
+- **SEC-02 IAM tightening (2026-11-11):** Lambda `Logs` statement resource narrowed from
+  `arn:aws:logs:eu-north-1:<ACCOUNT_ID>:*` (all account log groups) to the two specific
+  ARNs for `/aws/lambda/innovationfest-validator` (log group + `:*` for streams).
+  `terraform apply` = 1 in-place change (`aws_iam_role_policy.lambda_policy`).
+  Post-apply smoke test: valid PDF uploaded via pre-signed POST → Lambda set
+  `status=validated` within 1 s. CloudWatch logs confirmed functional.
