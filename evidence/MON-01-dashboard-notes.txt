@@ -1,0 +1,29 @@
+MON-01 — CloudWatch dashboard "innovationfest-dashboard"
+=========================================================
+Exported window: 2026-11-11T08:45:00Z — 2026-11-11T09:50:00Z (covers the
+HA/LB instance-kill test ~08:48Z and the AS load test 09:13–09:47Z).
+
+Widgets (one PNG each, numbered as on the dashboard):
+  MON-01-0-alb-request-count.png   ALB RequestCount — idle, then the login
+                                   spike peaking ~1660 req/min (09:21–09:23).
+  MON-01-1-target-5xx.png          HTTPCode_Target_5XX_Count — flat 0. NOTE:
+                                   the brief 502s during the instance-kill
+                                   failover are ELB-generated 5XX (no healthy
+                                   target for a few seconds), NOT target 5XX,
+                                   so this target-5XX widget correctly stays 0.
+  MON-01-2-healthy-host-count.png  HealthyHostCount — 2, dip to 1 during the
+                                   kill (~08:49–08:51), back to 2; then 4
+                                   during scale-out, back to 2.
+  MON-01-3-asg-in-service-instances.png
+                                   GroupInServiceInstances — 2 -> 4 (09:19
+                                   scale-out) -> 3 -> 2 (09:46 scale-in).
+                                   Data begins ~08:55Z, when ASG group-metrics
+                                   collection was enabled in Terraform.
+  MON-01-4-ec2-cpu-utilization-asg.png
+                                   ASG avg CPU — ~99% during the bcrypt login
+                                   spike (>50% target), ~0% otherwise.
+  MON-01-5-lambda-validator-invocations-errors.png
+                                   Lambda validator Invocations/Errors over the
+                                   window (validator runs on S3 ObjectCreated).
+
+Live dashboard: CloudWatch > Dashboards > innovationfest-dashboard (eu-north-1).
