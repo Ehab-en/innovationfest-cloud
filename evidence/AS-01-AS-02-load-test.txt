@@ -1,0 +1,65 @@
+===================================================================
+AS-01 / AS-02  —  Target-tracking autoscaling (CPU 50%) under load
+Reconstructed from CloudWatch (authoritative) after the live driver
+process was killed during an idle gap; the ASG completed scale-out
+and scale-in on the AWS side. Generated: 2026-11-11T10:36:52Z
+ASG: innovationfest-asg   policy: ASGAverageCPUUtilization target=50%  (min2/desired2/max4)
+Load: scripts/load_test.js bcrypt login-spike, ramp 0->40 VUs/1m, hold 8m,
+      down 1m (POST /login runs bcrypt cost-12) + constant 5-VU /health.
+NOTE: detailed (1-min) EC2 monitoring was enabled on the running instances
+      so the 50% target-tracking AlarmHigh (period 60s x3) could react
+      promptly (EC2 default basic monitoring is 5-min).
+-------------------------------------------------------------------
+AS-01 (policy present): TargetTrackingScaling @ ASGAverageCPUUtilization=50%
+AS-02 (scale-out/in observed):
+  Max DesiredCapacity observed: 4   (scaled 2 -> 4)
+  Scale-out  09:19:03Z AlarmHigh (CPU>50) -> desired 2->4
+  Scale-in   09:40:40Z AlarmLow  (CPU<35) -> desired 4->3
+  Scale-in   09:46:29Z AlarmLow  (CPU<35) -> desired 3->2
+===================================================================
+
+----- Timeline (UTC, 1-min): CPU% | desired | inservice | ALB reqs -----
+2026-11-11T09:10:00Z  CPU=  5.67%  desired=2.0  inservice=2.0  albReq/min=0.0
+2026-11-11T09:15:00Z  CPU= 99.50%  desired=2.0  inservice=2.0  albReq/min=854.0
+2026-11-11T09:18:00Z  CPU= 99.71%  desired=2.0  inservice=2.0  albReq/min=854.0
+2026-11-11T09:19:00Z  CPU= 99.63%  desired=4.0  inservice=4.0  albReq/min=854.0
+2026-11-11T09:20:00Z  CPU= 77.45%  desired=4.0  inservice=4.0  albReq/min=1115.0
+2026-11-11T09:21:00Z  CPU= 98.53%  desired=4.0  inservice=4.0  albReq/min=1657.0
+2026-11-11T09:22:00Z  CPU= 99.63%  desired=4.0  inservice=4.0  albReq/min=1662.0
+2026-11-11T09:23:00Z  CPU= 99.61%  desired=4.0  inservice=4.0  albReq/min=1608.0
+2026-11-11T09:24:00Z  CPU= 43.06%  desired=4.0  inservice=4.0  albReq/min=116.0
+2026-11-11T09:25:00Z  CPU=  0.67%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:26:00Z  CPU=  0.17%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:27:00Z  CPU=  0.30%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:28:00Z  CPU=  0.18%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:29:00Z  CPU=  0.28%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:30:00Z  CPU=  0.24%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:31:00Z  CPU=  0.30%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:32:00Z  CPU=  0.20%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:33:00Z  CPU=  0.28%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:34:00Z  CPU=  0.18%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:35:00Z  CPU=  0.25%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:36:00Z  CPU=  0.18%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:37:00Z  CPU=  0.30%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:38:00Z  CPU=  0.19%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:39:00Z  CPU=  0.29%  desired=4.0  inservice=4.0  albReq/min=0.0
+2026-11-11T09:40:00Z  CPU=  0.24%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:41:00Z  CPU=  0.29%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:42:00Z  CPU=  0.19%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:43:00Z  CPU=  0.29%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:44:00Z  CPU=  0.17%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:45:00Z  CPU=  0.25%  desired=3.0  inservice=3.0  albReq/min=0.0
+2026-11-11T09:46:00Z  CPU=  0.18%  desired=2.0  inservice=2.0  albReq/min=0.0
+2026-11-11T09:47:00Z  CPU=  0.30%  desired=2.0  inservice=2.0  albReq/min=0.0
+2026-11-11T09:48:00Z  CPU=  0.18%  desired=2.0  inservice=2.0  albReq/min=0.0
+2026-11-11T09:49:00Z  CPU=  0.28%  desired=2.0  inservice=2.0  albReq/min=0.0
+
+----- describe-scaling-activities (window) -----
+2026-11-11T09:46:34Z -> 2026-11-11T09:47:12Z | Successful | Terminating EC2 instance: i-097fa1b358b888c42
+    cause: At 2026-11-11T09:46:29Z a monitor alarm TargetTracking-innovationfest-asg-AlarmLow-2f3a1654-08a7-4d59-8a55-b32425ce9c43 in state ALARM triggered policy innovationfest-cpu-target changing the desired capacity from 3 to 2.  At 2026-11-11T09:46:33Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 3 to 2.  At 2026-11-11T09:46:34Z instance i-097fa1b358b888c42 was selected for termination.
+2026-11-11T09:40:52Z -> 2026-11-11T09:41:50Z | Successful | Terminating EC2 instance: i-05fd130846e699bc1
+    cause: At 2026-11-11T09:40:40Z a monitor alarm TargetTracking-innovationfest-asg-AlarmLow-2f3a1654-08a7-4d59-8a55-b32425ce9c43 in state ALARM triggered policy innovationfest-cpu-target changing the desired capacity from 4 to 3.  At 2026-11-11T09:40:52Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 4 to 3.  At 2026-11-11T09:40:52Z instance i-05fd130846e699bc1 was selected for termination.
+2026-11-11T09:19:15Z -> 2026-11-11T09:20:20Z | Successful | Launching a new EC2 instance: i-0bcc5b84640a651e9
+    cause: At 2026-11-11T09:19:03Z a monitor alarm TargetTracking-innovationfest-asg-AlarmHigh-5f59acd2-6bc0-40f9-be4b-3977f07e488a in state ALARM triggered policy innovationfest-cpu-target changing the desired capacity from 2 to 4.  At 2026-11-11T09:19:13Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.
+2026-11-11T09:19:15Z -> 2026-11-11T09:20:20Z | Successful | Launching a new EC2 instance: i-097fa1b358b888c42
+    cause: At 2026-11-11T09:19:03Z a monitor alarm TargetTracking-innovationfest-asg-AlarmHigh-5f59acd2-6bc0-40f9-be4b-3977f07e488a in state ALARM triggered policy innovationfest-cpu-target changing the desired capacity from 2 to 4.  At 2026-11-11T09:19:13Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4.

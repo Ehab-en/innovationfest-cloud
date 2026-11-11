@@ -1,0 +1,9 @@
+[
+    {
+        "name": "innovationfest-cpu-target",
+        "type": "TargetTrackingScaling",
+        "targetValue": 50.0,
+        "metric": "ASGAverageCPUUtilization",
+        "warmup": 60
+    }
+]
