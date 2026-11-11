@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Innovationfest — Submissions</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1a1a1a; }
+    header { background: #0b3d91; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #cde; margin-left: 14px; text-decoration: none; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e6ea; font-size: 14px; }
+    th { background: #eef1f5; }
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+    .validated { background: #d6f5d6; } .rejected { background: #f7d6d6; } .pending { background: #f5efd6; }
+    .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+    button, input[type=submit] { background: #0b3d91; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    input, select { padding: 7px; border: 1px solid #ccc; border-radius: 6px; }
+    .flash { background: #fff3cd; border: 1px solid #ffe69c; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
+    footer { text-align: center; color: #888; font-size: 12px; padding: 24px; }
+    code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>🚀 Innovationfest</strong>
+    <nav>
+      {% if user %}
+        <span>{{ user }} ({{ role }})</span>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    Served by instance <code>{{ instance_id }}</code> — refresh to see load balancing.
+  </footer>
+</body>
+</html>

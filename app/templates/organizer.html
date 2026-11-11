@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card"><h2>All submissions</h2></div>
+<table>
+  <tr><th>Submission</th><th>Team</th><th>Status</th><th>Assigned judge</th><th>Assign</th><th></th></tr>
+  {% for s in submissions %}
+  <tr>
+    <td><code>{{ s.submission_id[:8] }}</code></td>
+    <td>{{ s.team_id }}</td>
+    <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+    <td>{{ s.assigned_judge or "—" }}</td>
+    <td>
+      <form method="post" action="{{ url_for('assign') }}" style="display:flex;gap:6px">
+        <input type="hidden" name="submission_id" value="{{ s.submission_id }}">
+        <select name="judge">
+          {% for j in judges %}<option value="{{ j }}">{{ j }}</option>{% endfor %}
+        </select>
+        <button type="submit">Assign</button>
+      </form>
+    </td>
+    <td><a href="{{ url_for('download', submission_id=s.submission_id) }}">download</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No submissions yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

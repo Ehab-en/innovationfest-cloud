@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card"><h2>Submissions assigned to me</h2></div>
+<table>
+  <tr><th>Submission</th><th>Team</th><th>Status</th><th>Reason</th><th></th></tr>
+  {% for s in submissions %}
+  <tr>
+    <td><code>{{ s.submission_id[:8] }}</code></td>
+    <td>{{ s.team_id }}</td>
+    <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+    <td>{{ s.reason }}</td>
+    <td><a href="{{ url_for('download', submission_id=s.submission_id) }}">download</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Nothing assigned to you yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

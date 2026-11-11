@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Upload submission (PDF, max 10&nbsp;MB)</h2>
+  <p>The file is uploaded directly to S3 via a pre-signed POST. Key: <code>{{ key }}</code></p>
+  <form action="{{ presigned.url }}" method="post" enctype="multipart/form-data">
+    {% for name, value in presigned.fields.items() %}
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+    <p><input type="file" name="file" accept="application/pdf" required></p>
+    <p><input type="submit" value="Upload to S3"></p>
+  </form>
+</div>
+{% endblock %}

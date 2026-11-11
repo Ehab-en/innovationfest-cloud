@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 360px; margin: 40px auto;">
+  <h2>Sign in</h2>
+  <form method="post">
+    <p><input name="username" placeholder="username" autofocus style="width:100%"></p>
+    <p><input name="password" type="password" placeholder="password" style="width:100%"></p>
+    <p><input type="submit" value="Log in" style="width:100%"></p>
+  </form>
+  <p style="font-size:12px;color:#888">Seeded demo users are created by <code>scripts/seed_users.py</code>.</p>
+</div>
+{% endblock %}

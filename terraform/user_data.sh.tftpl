@@ -1,0 +1,48 @@
+#!/bin/bash
+set -xeuo pipefail
+
+# --- Bootstrap the Flask app pulled from the S3 artifact bucket -------------
+dnf -y update
+dnf -y install python3 python3-pip unzip
+
+install -d -o root -g root /opt/app
+aws s3 cp "s3://${artifact_bucket}/${app_key}" /tmp/app.zip --region ${region}
+unzip -o /tmp/app.zip -d /opt/app
+
+python3 -m venv /opt/app/venv
+/opt/app/venv/bin/pip install --upgrade pip
+/opt/app/venv/bin/pip install -r /opt/app/requirements.txt
+
+# --- App configuration (non-secret) as an environment file ------------------
+# The session signing secret is NOT here; the app reads it from SSM at boot.
+cat > /etc/app.env <<EOF
+AWS_DEFAULT_REGION=${region}
+APP_REGION=${region}
+SUBMISSIONS_BUCKET=${submissions_bucket}
+USERS_TABLE=${users_table}
+SUBMISSIONS_TABLE=${submissions_table}
+SESSION_SECRET_SSM_PARAM=${ssm_secret_param}
+APP_PORT=${app_port}
+EOF
+
+# --- systemd unit: gunicorn serving the Flask app ---------------------------
+cat > /etc/systemd/system/app.service <<'EOF'
+[Unit]
+Description=Innovationfest submission app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/app.env
+WorkingDirectory=/opt/app
+ExecStart=/opt/app/venv/bin/gunicorn --workers 2 --bind 0.0.0.0:${app_port} --timeout 60 app:app
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now app.service
