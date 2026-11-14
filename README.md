@@ -174,3 +174,7 @@ terraform -chdir=terraform destroy
 - No secrets in the repo; `.gitignore` covers tfstate, `.terraform`, keys, `.env`.
 - Terraform state is local by default and may contain the generated secret —
   do not commit `*.tfstate` (already ignored).
+
+---
+
+Environment torn down on 2026-11-14 after judging.
