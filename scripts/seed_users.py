@@ -5,6 +5,9 @@ Seed synthetic users (bcrypt-hashed passwords) into the users DynamoDB table.
 Usage:
   # table name is read from terraform output by default; or pass --table
   export AWS_DEFAULT_REGION=eu-north-1
+  export SEED_STUDENT_PASS='...'
+  export SEED_JUDGE_PASS='...'
+  export SEED_ORGANIZER_PASS='...'
   python3 scripts/seed_users.py
   python3 scripts/seed_users.py --table innovationfest-users --region eu-north-1
 
@@ -12,21 +15,26 @@ Roles: student (has team_id), judge, organizer.
 Prints the credential list so you can log in during the demo.
 """
 import argparse
+import os
 import subprocess
 import sys
 
 import bcrypt
 import boto3
 
+STUDENT_PASS   = os.environ.get("SEED_STUDENT_PASS",   "<DEMO_PASSWORD>")
+JUDGE_PASS     = os.environ.get("SEED_JUDGE_PASS",     "<DEMO_PASSWORD>")
+ORGANIZER_PASS = os.environ.get("SEED_ORGANIZER_PASS", "<DEMO_PASSWORD>")
+
 # username, password, role, team_id
 SEED = [
-    ("organizer", "<DEMO_PASSWORD>", "organizer", ""),
-    ("judge1", "<DEMO_PASSWORD>", "judge", ""),
-    ("judge2", "<DEMO_PASSWORD>", "judge", ""),
-    ("alice", "<DEMO_PASSWORD>", "student", "team-alpha"),
-    ("bob", "<DEMO_PASSWORD>", "student", "team-alpha"),
-    ("carol", "<DEMO_PASSWORD>", "student", "team-beta"),
-    ("dave", "<DEMO_PASSWORD>", "student", "team-beta"),
+    ("organizer", ORGANIZER_PASS, "organizer", ""),
+    ("judge1",    JUDGE_PASS,     "judge",     ""),
+    ("judge2",    JUDGE_PASS,     "judge",     ""),
+    ("alice",     STUDENT_PASS,   "student",   "team-alpha"),
+    ("bob",       STUDENT_PASS,   "student",   "team-alpha"),
+    ("carol",     STUDENT_PASS,   "student",   "team-beta"),
+    ("dave",      STUDENT_PASS,   "student",   "team-beta"),
 ]
 
 

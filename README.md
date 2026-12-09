@@ -1,34 +1,40 @@
-# Innovationfest — Student Submission Platform (infrastructure as the deliverable)
+# InnovationFest — Cloud-Native Student Submission Platform
 
----
+A production-grade AWS submission platform where the **infrastructure is the deliverable** — VPC, ALB, Auto Scaling, Lambda, DynamoDB, S3, IAM, CloudWatch, and Terraform, all wired together and stress-tested against a live rubric.
 
-## For judges
+> **3rd place — Enterprise Cloud-Native Architecture Hackathon · UTAS Muscat · Nov 2026**
 
-**Live app:** http://innovationfest-alb-1220649402.eu-north-1.elb.amazonaws.com
+![App — file upload and validation](docs/screenshots/APP-01-upload-validated.png)
 
-**Test logins:**
+## Problem / What it does
 
-| Username | Password | Role |
-|----------|----------|------|
-| `alice` | `<DEMO_PASSWORD>` | Student (team-alpha) |
-| `judge1` | `<DEMO_PASSWORD>` | Judge |
-| `organizer` | `<DEMO_PASSWORD>` | Organizer |
+The platform lets student teams submit PDF assignments. What makes it interesting is not the app itself — it is a deliberately simple Flask service. The value is in the cloud architecture surrounding it: multi-AZ high availability, CPU-triggered autoscaling, event-driven Lambda validation, least-privilege IAM, DynamoDB PITR disaster-recovery, and a CloudWatch observability dashboard. All infrastructure is Terraform. All rubric items (NET/HA/LB/AS/DR/SEC/MON) were proved with live evidence under real load.
 
-**Evidence:** [`evidence/SUMMARY.md`](evidence/SUMMARY.md) — all rubric items (NET/HA/LB/AS/DR/SEC/MON) with measured numbers, pass/fail results, and artifact file references.
+## Tech Stack
 
-**Cloud credentials are NOT shared in this repo.** The live environment is demonstrated during the demo session. All secrets (session key, IAM roles) are managed via AWS SSM and IAM — nothing is committed to source control.
+| Layer | Technology |
+|---|---|
+| Infrastructure as Code | Terraform (AWS provider ~> 5.60) |
+| Compute | EC2 (AL2023, t3.micro) behind ALB, Auto Scaling Group (min 2 / max 4) |
+| Serverless | AWS Lambda (Python 3.12) — PDF validation on S3 upload |
+| Storage | S3 (versioned, SSE, pre-signed POSTs) · DynamoDB (on-demand, PITR) |
+| Networking | VPC, public/private subnets × 2 AZs, NAT gateway, VPC endpoints (S3/DDB) |
+| Security | IMDSv2, least-privilege IAM roles, session secret in SSM Parameter Store |
+| Observability | CloudWatch dashboard (ALB, ASG, EC2 CPU, Lambda invocations/errors) |
+| App | Flask 3 + gunicorn, bcrypt auth |
 
----
+## Key Results (live-tested, 2026-11-11)
 
-A minimal, stateless student-submission web app on AWS where the **infrastructure
-is the point**. Everything is Terraform. The Flask app is deliberately small; the
-value is in the network design, high availability, autoscaling, least-privilege
-IAM, event-driven validation, DR, and observability around it.
+| Rubric item | Result | Measured |
+|---|---|---|
+| High availability — instance kill | ✅ | 5 / 107 req failed during ~20 s failover blip; replaced in **2.5 min** |
+| Autoscaling — CPU spike | ✅ | bcrypt load → CPU ~99.7% → scaled out 2 → **4 instances**; scaled back in |
+| Disaster recovery (PITR restore) | ✅ | **RTO 255 s** (~4 min), **RPO < 5 min** (continuous PITR) |
+| Security — cross-team isolation | ✅ | Cross-team GET → **HTTP 403**; auditor role → **AccessDenied** on S3 delete |
+| Monitoring | ✅ | 6 CloudWatch widgets exported for full test window |
 
-Region: **eu-north-1** (fixed by the AWS project). Every resource is tagged
-`Project=innovationfest`.
-
----
+![CloudWatch monitoring dashboard](docs/screenshots/MON-02-dashboard.png)
+![Cross-team 403 access denial](docs/screenshots/SEC-01-browser-403.png)
 
 ## Architecture
 
@@ -44,14 +50,12 @@ Region: **eu-north-1** (fixed by the AWS project). Every resource is tagged
     │ EC2 app   │  Auto Scaling    │ EC2 app   │   (private subnets, 2 AZs)
     │ (AZ a)    │  min2/des2/max4  │ (AZ b)    │   t3.micro, AL2023, IMDSv2
     └─────┬─────┘  CPU target 50%  └─────┬─────┘
-          │  SSM Session Manager (no SSH)      │
-          │  ┌───────────── outbound via single NAT (AZ a) ─────────────┐
-          │  │  S3 + DynamoDB reached via gateway VPC endpoints (free)   │
-          ▼  ▼                                                           │
-   ┌────────────┐   pre-signed POST    ┌──────────────┐  ObjectCreated   │
-   │ DynamoDB   │◄────────────────────►│  S3 bucket   │─────────────┐    │
-   │ users      │   pre-signed GET     │ submissions  │             │    │
-   │ submissions│                      │ (versioned,  │             ▼    │
+          │  SSM Session Manager (no SSH)
+          ▼
+   ┌────────────┐   pre-signed POST    ┌──────────────┐  ObjectCreated
+   │ DynamoDB   │◄────────────────────►│  S3 bucket   │─────────────┐
+   │ users      │   pre-signed GET     │ submissions  │             │
+   │ submissions│                      │ (versioned,  │             ▼
    │ (on-demand,│                      │  SSE, no pub)│      ┌─────────────┐
    │  PITR on)  │◄─────────────────────┼──────────────┼──────│   Lambda    │
    └────────────┘   status update      └──────────────┘      │  validator  │
@@ -59,122 +63,61 @@ Region: **eu-north-1** (fixed by the AWS project). Every resource is tagged
           │                                                   └─────────────┘
     CloudWatch dashboard: ALB req, 5xx, healthy hosts, ASG count, EC2 CPU, Lambda
     AWS Budget $10 → email alert
-    IAM: least-privilege EC2 + Lambda roles, read-only "auditor" role (deny demo)
+    IAM: least-privilege EC2 + Lambda roles, read-only "auditor" role
 ```
 
-### Key design decisions
-- **Single NAT gateway** across both private subnets — a deliberate cost trade-off
-  (halves NAT cost). If its AZ fails, the other AZ loses *outbound* internet but
-  still serves traffic and reaches S3/DynamoDB via gateway endpoints. Documented
-  in `terraform/vpc.tf`.
-- **Gateway VPC endpoints** for S3 and DynamoDB keep that traffic off the NAT
-  (lower cost, better availability).
-- **No SSH.** Access is via SSM Session Manager; the app SG has no port 22.
-- **IMDSv2 required** on the launch template.
-- **No hardcoded secrets.** The session-cookie signing secret is generated by
-  Terraform, stored as an SSM `SecureString`, and read by the app at boot.
-- **Least-privilege IAM.** EC2 role is scoped to the `submissions/*` prefix, the
-  two tables, and one SSM parameter. Lambda role can only read submission objects
-  and update the submissions table. A separate read-only **auditor** role exists
-  purely to demonstrate an `AccessDenied`.
-
----
-
-## Repository layout
+## Repository Layout
 
 ```
-terraform/          All infrastructure (see file-per-concern layout)
-app/                Flask app (pulled by EC2 from the S3 artifact bucket at boot)
-lambda/             validator.py — the PDF validator
-scripts/            seed_users.py, load_test.js, kill_instance.sh,
-                    restore_test.sh, deny_test.sh
-evidence/           Rubric mapping (NET-/HA-/LB-/AS-/DR-/SEC-/MON-)
+terraform/      All infrastructure (VPC, EC2, ALB, ASG, Lambda, DDB, S3, IAM, monitoring)
+app/            Flask application
+lambda/         validator.py — event-driven PDF validator
+scripts/        seed_users.py, load_test.js, kill_instance.sh, restore_test.sh, deny_test.sh
+evidence/       Rubric mapping with measured numbers and artifact file references
+docs/           Architecture blueprint PDF, final presentation PDF, screenshots
 ```
 
----
+## How to Deploy
 
-## Prerequisites
-
-| Tool | Version used |
-|------|--------------|
-| Terraform | 1.17.1 (requires ≥ 1.6) |
-| AWS provider | ~> 5.60 |
-| AWS CLI | v2 (2.40+) |
-| Python | 3.x + `boto3`, `bcrypt` (for `seed_users.py`) |
-| k6 | any recent (for `load_test.js`) |
-
-**Authenticate first** (credentials are never written to disk):
 ```bash
+# 1. Authenticate (credentials never written to disk)
 eval "$(aws configure export-credentials --profile hackathon --format env)"
-# re-run if the session expires (~12h)
-```
 
----
-
-## Deploy
-
-```bash
-# 1. Review the plan (does NOT create anything)
+# 2. Plan then apply
 terraform -chdir=terraform init
 terraform -chdir=terraform plan
-
-# 2. Apply when ready
 terraform -chdir=terraform apply
 
-# 3. Seed demo users
-pip install boto3 bcrypt      # if needed
-python3 scripts/seed_users.py # reads table name from terraform output
+# 3. Seed demo users (set passwords via env vars)
+export SEED_STUDENT_PASS='...'
+export SEED_JUDGE_PASS='...'
+export SEED_ORGANIZER_PASS='...'
+pip install boto3 bcrypt
+python3 scripts/seed_users.py
 
-# 4. Open the app
+# 4. Get the app URL
 terraform -chdir=terraform output -raw alb_dns_name
 ```
-
-Log in with a seeded user (printed by `seed_users.py`), e.g. `alice / <DEMO_PASSWORD>`
-(student, team-alpha), `judge1 / <DEMO_PASSWORD>`, `organizer / <DEMO_PASSWORD>`.
-
----
-
-## Test / demo steps
-
-| What | Command | Proves |
-|------|---------|--------|
-| Load balancing | refresh app / `curl -D - $URL/health` | `X-Instance-Id` changes (LB-) |
-| PDF validation | upload a non-PDF as a student | Lambda sets `rejected` (MON-) |
-| Autoscaling | `BASE_URL=$URL k6 run scripts/load_test.js` | CPU→50% target scales out (AS-) |
-| Self-healing | `scripts/kill_instance.sh` | ASG replaces instance, no downtime (HA-) |
-| DR restore | `scripts/restore_test.sh` | PITR restore + RTO (DR-) |
-| Access denied | `scripts/deny_test.sh` | 403 cross-team + auditor AccessDenied (SEC-) |
-
-See `evidence/README.md` for the full rubric-to-artifact mapping.
-
----
 
 ## Teardown
 
 ```bash
-# Delete any restore tables created by restore_test.sh first (they aren't in state):
-#   aws dynamodb delete-table --table-name <...-restore-...> --region eu-north-1
-
 terraform -chdir=terraform destroy
 ```
 
-> S3 buckets have versioning on; if `destroy` fails on a non-empty bucket, empty
-> the bucket (including versions) and re-run. The app/validator create objects
-> outside Terraform state, so this is expected.
+> Environment was torn down on 2026-11-14 after judging.
 
----
+## Prerequisites
 
-## Dependency versions
-- Terraform ≥ 1.6 (built/tested on 1.17.1), AWS provider `~> 5.60`,
-  random `~> 3.6`, archive `~> 2.4`.
-- App: Flask 3.0.3, gunicorn 22.0.0, boto3 1.34.162, bcrypt 4.2.0.
-- Lambda runtime: Python 3.12.
+| Tool | Version |
+|---|---|
+| Terraform | ≥ 1.6 (tested on 1.17.1) |
+| AWS CLI | v2 (2.40+) |
+| Python | 3.x + `boto3`, `bcrypt` |
+| k6 | any recent (for load testing) |
 
 ## Security notes
-- No secrets in the repo; `.gitignore` covers tfstate, `.terraform`, keys, `.env`.
-- Terraform state is local by default and may contain the generated secret —
-  do not commit `*.tfstate` (already ignored).
 
----
-
-Environment torn down on 2026-11-14 after judging.
+No secrets in the repo; `.gitignore` covers tfstate, `.terraform`, keys, `.env`.
+Terraform state is local by default and may contain the generated secret — do not commit `*.tfstate` (already ignored).
+Demo user passwords were removed from the repository history; set them via environment variables before running `seed_users.py`.
